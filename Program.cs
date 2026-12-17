@@ -20,6 +20,7 @@ var builder = WebApplication.CreateBuilder(args);
     });
     services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
     services.AddSwaggerGen();
+    services.AddHealthChecks();
 
     // configure strongly typed settings object
     services.Configure<AppSettings>(builder.Configuration.GetSection("AppSettings"));
@@ -59,6 +60,10 @@ using (var scope = app.Services.CreateScope())
     app.UseMiddleware<JwtMiddleware>();
 
     app.MapControllers();
+
+    // health check endpoint for container probes
+    app.MapHealthChecks("/health");
 }
 
-app.Run("http://localhost:4000");
+// the listening address comes from ASPNETCORE_URLS (or Kestrel configuration) in the environment
+app.Run();

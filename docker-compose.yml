@@ -1,0 +1,26 @@
+services:
+  compile-test-container-1:
+    image: compile-test-container-1:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__WebApiDatabase: "Data Source=/data/WebApiDatabase.db"
+      AppSettings__Secret: ${AppSettings__Secret:?set AppSettings__Secret}
+      AppSettings__SmtpHost: ${AppSettings__SmtpHost:-}
+      AppSettings__SmtpPort: ${AppSettings__SmtpPort:-587}
+      AppSettings__EmailFrom: ${AppSettings__EmailFrom:-info@dotnet-signup-verification-api.com}
+      AppSettings__SmtpUser: ${AppSettings__SmtpUser:?set AppSettings__SmtpUser}
+      AppSettings__SmtpPass: ${AppSettings__SmtpPass:?set AppSettings__SmtpPass}
+    volumes:
+      - app-data:/data
+      - app-logs:/app/logs
+      - ./appsettings.json:/app/appsettings.json:ro
+
+volumes:
+  app-data:
+  app-logs:
